@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	r "git.zvon.tech/zv0n/lunch-go/pkg/restaurants"
+	"git.zvon.tech/zv0n/lunch-go/pkg/weather"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
@@ -53,6 +54,15 @@ func refresh(c *gin.Context) {
 	c.Status(http.StatusOK)
 }
 
+func snow(c *gin.Context) {
+	data, err := weather.GetSnow()
+	if err != nil {
+		c.JSON(http.StatusBadGateway, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, data)
+}
+
 func main() {
 	restaurants = append(restaurants, r.NewMenickaRestaurant("https://www.menicka.cz/2787-tusto-titanium.html", "Tusto", 1))
 	restaurants = append(restaurants, r.NewPadowetzRestaurant("https://www.menicka.cz/2743-restaurant-padowetz.html", "Padowetz", 2))
@@ -78,5 +88,6 @@ func main() {
 	router.GET("/get_all", getAll)
 	router.GET("/get", get)
 	router.GET("/refresh", refresh)
+	router.GET("/snow", snow)
 	router.Run("0.0.0.0:8080")
 }
